@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}Saved Jobs — Job Hunter{% endblock %}
+
+{% block content %}
+<h1>Saved Jobs</h1>
+
+{% if jobs %}
+  <p class="results-meta">{{ jobs | length }} job{{ 's' if jobs | length != 1 else '' }} saved</p>
+  <div class="table-wrapper">
+    <table class="jobs-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Company</th>
+          <th>Saved</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for job in jobs %}
+        <tr class="status-{{ job.status }}">
+          <td>
+            <a href="{{ url_for('job_detail', muse_id=job.muse_id) }}">{{ job.title }}</a>
+          </td>
+          <td>{{ job.company }}</td>
+          <td>{{ job.date_saved }}</td>
+          <td>
+            <form action="{{ url_for('update_status', muse_id=job.muse_id) }}" method="post">
+              <select name="status" onchange="this.form.submit()" class="status-select">
+                <option value="interested" {% if job.status == 'interested' %}selected{% endif %}>Interested</option>
+                <option value="applied" {% if job.status == 'applied' %}selected{% endif %}>Applied</option>
+                <option value="rejected" {% if job.status == 'rejected' %}selected{% endif %}>Rejected</option>
+              </select>
+            </form>
+          </td>
+          <td class="table-actions">
+            <a href="{{ url_for('job_detail', muse_id=job.muse_id) }}" class="btn btn-sm">View</a>
+            <a href="{{ url_for('cover_letter', muse_id=job.muse_id) }}" class="btn btn-sm btn-secondary">Cover Letter</a>
+            <a href="{{ job.url }}" target="_blank" rel="noopener" class="btn btn-sm">The Muse &rarr;</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="empty-state">
+    <p>No saved jobs yet. <a href="{{ url_for('index') }}">Search for jobs</a> and save ones you're interested in.</p>
+  </div>
+{% endif %}
+{% endblock %}

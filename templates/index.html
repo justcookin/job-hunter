@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Search Jobs — Job Hunter{% endblock %}
+
+{% block content %}
+<section class="search-section">
+  <h1>Find Entry-Level Jobs</h1>
+  <form action="{{ url_for('search') }}" method="get" class="search-form">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="location">Location</label>
+        <input type="text" id="location" name="location" value="{{ location or '' }}"
+               placeholder="e.g. Chicago, IL">
+      </div>
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="all" {% if category == 'all' %}selected{% endif %}>All Categories</option>
+          <option value="admin" {% if category == 'admin' %}selected{% endif %}>Admin &amp; Office</option>
+          <option value="tech" {% if category == 'tech' %}selected{% endif %}>IT &amp; Tech</option>
+        </select>
+      </div>
+      <div class="form-group form-group--btn">
+        <button type="submit" class="btn btn-primary">Search</button>
+      </div>
+    </div>
+  </form>
+</section>
+
+{% if error %}
+  <div class="alert alert-error">{{ error }}</div>
+{% endif %}
+
+{% if jobs is defined %}
+  {% if jobs %}
+    <section class="results-section">
+      <p class="results-meta">Showing page {{ page }} of {{ page_count }}</p>
+      <div class="job-grid">
+        {% for job in jobs %}
+        <div class="job-card">
+          <div class="job-card__header">
+            <h2 class="job-card__title">
+              <a href="{{ url_for('job_detail', muse_id=job.id) }}">{{ job.title }}</a>
+            </h2>
+            <span class="job-card__company">{{ job.company }}</span>
+          </div>
+          <div class="job-card__meta">
+            <span class="tag tag--location">{{ job.location }}</span>
+            {% for cat in job.categories[:2] %}
+              <span class="tag">{{ cat }}</span>
+            {% endfor %}
+          </div>
+          {% if job.teaser %}
+            <p class="job-card__teaser">{{ job.teaser | striptags | truncate(200) }}</p>
+          {% endif %}
+          <div class="job-card__footer">
+            <span class="job-card__date">{{ job.date }}</span>
+            <a href="{{ url_for('job_detail', muse_id=job.id) }}" class="btn btn-sm btn-primary">
+              Analyze &rarr;
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      {% if page_count > 1 %}
+      <div class="pagination">
+        {% if page > 1 %}
+          <a href="{{ url_for('search', category=category, location=location, page=page-1) }}" class="btn btn-sm">&larr; Prev</a>
+        {% endif %}
+        <span>{{ page }} / {{ page_count }}</span>
+        {% if page < page_count %}
+          <a href="{{ url_for('search', category=category, location=location, page=page+1) }}" class="btn btn-sm">Next &rarr;</a>
+        {% endif %}
+      </div>
+      {% endif %}
+    </section>
+  {% else %}
+    <div class="empty-state">
+      <p>No jobs found. Try a different location or category.</p>
+    </div>
+  {% endif %}
+{% else %}
+  <div class="welcome">
+    <p>Enter a location and category above to find entry-level jobs.</p>
+    <p>Your current profile location: <strong>{{ profile.location }}</strong></p>
+  </div>
+{% endif %}
+{% endblock %}

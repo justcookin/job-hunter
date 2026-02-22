@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Job Hunter{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="{{ url_for('index') }}" class="logo">Job Hunter</a>
+      <nav>
+        <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' or request.endpoint == 'search' %}class="active"{% endif %}>Search</a>
+        <a href="{{ url_for('saved') }}" {% if request.endpoint == 'saved' %}class="active"{% endif %}>Saved Jobs</a>
+        <a href="{{ url_for('setup') }}" {% if request.endpoint == 'setup' %}class="active"{% endif %}>Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>Powered by The Muse &amp; Claude</span>
+      {% if profile %}
+        <span>Searching as: <strong>{{ profile.name }}</strong> &middot; {{ profile.location }}</span>
+      {% endif %}
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} — Job Hunter{% endblock %}
+
+{% block content %}
+<div class="job-detail">
+  <div class="job-detail__left">
+    <a href="{{ url_for('search') }}" class="back-link">&larr; Back to results</a>
+
+    <div class="job-detail__header">
+      <h1>{{ job.title }}</h1>
+      <p class="job-detail__company">{{ job.company }}</p>
+      <div class="job-detail__meta">
+        <span class="tag tag--location">{{ job.location }}</span>
+        {% for cat in job.categories %}
+          <span class="tag">{{ cat }}</span>
+        {% endfor %}
+        <span class="tag">{{ job.date }}</span>
+      </div>
+      <div class="job-detail__actions">
+        <a href="{{ job.url }}" target="_blank" rel="noopener" class="btn btn-sm">View on The Muse &rarr;</a>
+        <a href="{{ url_for('cover_letter', muse_id=job.id) }}" class="btn btn-sm btn-secondary">Generate Cover Letter</a>
+        {% if not saved %}
+          <form action="{{ url_for('save_job', muse_id=job.id) }}" method="post" style="display:inline">
+            <input type="hidden" name="title" value="{{ job.title }}">
+            <input type="hidden" name="company" value="{{ job.company }}">
+            <input type="hidden" name="url" value="{{ job.url }}">
+            <button type="submit" class="btn btn-sm btn-success">+ Save Job</button>
+          </form>
+        {% else %}
+          <span class="btn btn-sm btn-saved">&#10003; Saved</span>
+          {% if saved_job %}
+            <form action="{{ url_for('update_status', muse_id=job.id) }}" method="post" style="display:inline">
+              <select name="status" onchange="this.form.submit()" class="status-select">
+                <option value="interested" {% if saved_job.status == 'interested' %}selected{% endif %}>Interested</option>
+                <option value="applied" {% if saved_job.status == 'applied' %}selected{% endif %}>Applied</option>
+                <option value="rejected" {% if saved_job.status == 'rejected' %}selected{% endif %}>Rejected</option>
+              </select>
+            </form>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="job-description">
+      <h2>Job Description</h2>
+      <div class="job-description__content">
+        {{ job.description | safe }}
+      </div>
+    </div>
+  </div>
+
+  <aside class="job-detail__right">
+    <div class="analysis-panel">
+      <h2>Claude Analysis</h2>
+      {% if analysis %}
+        <div class="analysis-content markdown-body">
+          {{ analysis | markdown_to_html | safe }}
+        </div>
+      {% else %}
+        <div class="analyzing">
+          <div class="spinner"></div>
+          <p>Analyzing with Claude...</p>
+        </div>
+      {% endif %}
+    </div>
+  </aside>
+</div>
+{% endblock %}

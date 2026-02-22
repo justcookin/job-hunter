@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Profile — Job Hunter{% endblock %}
+
+{% block content %}
+<h1>Your Profile</h1>
+<p class="page-subtitle">This profile is used to personalize job analysis and cover letters.</p>
+
+<form action="{{ url_for('setup') }}" method="post" class="setup-form">
+  <div class="form-group">
+    <label for="name">Name</label>
+    <input type="text" id="name" name="name" value="{{ config.name }}" required>
+  </div>
+
+  <div class="form-group">
+    <label for="location">Location</label>
+    <input type="text" id="location" name="location" value="{{ config.location }}"
+           placeholder="e.g. Chicago, IL">
+  </div>
+
+  <div class="form-group">
+    <label for="target_roles">Target Roles <small>(one per line)</small></label>
+    <textarea id="target_roles" name="target_roles" rows="4">{{ config.target_roles | join('\n') }}</textarea>
+  </div>
+
+  <div class="form-group">
+    <label for="skills">Skills <small>(one per line)</small></label>
+    <textarea id="skills" name="skills" rows="5">{{ config.skills | join('\n') }}</textarea>
+  </div>
+
+  <div class="form-group">
+    <label for="education">Education</label>
+    <input type="text" id="education" name="education" value="{{ config.education }}">
+  </div>
+
+  <div class="form-group">
+    <label for="experience_years">Years of Experience</label>
+    <input type="number" id="experience_years" name="experience_years"
+           value="{{ config.experience_years }}" min="0" max="50">
+  </div>
+
+  <div class="form-group">
+    <label for="notes">Notes / Goals</label>
+    <textarea id="notes" name="notes" rows="3">{{ config.notes }}</textarea>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Save Profile</button>
+  </div>
+</form>
+{% endblock %}

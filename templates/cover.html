@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Cover Letter — {{ job.title }} — Job Hunter{% endblock %}
+
+{% block content %}
+<div class="cover-page">
+  <div class="cover-page__header">
+    <a href="{{ url_for('job_detail', muse_id=muse_id) }}" class="back-link">&larr; Back to job</a>
+    <h1>Cover Letter</h1>
+    <p class="cover-page__subtitle">{{ job.title }} &middot; {{ job.company }}</p>
+  </div>
+
+  <div class="cover-actions">
+    <button onclick="copyLetter()" class="btn btn-primary" id="copy-btn">Copy to Clipboard</button>
+    <form action="{{ url_for('regenerate_cover', muse_id=muse_id) }}" method="post" style="display:inline">
+      <button type="submit" class="btn btn-sm btn-secondary">Regenerate</button>
+    </form>
+    <a href="{{ url_for('saved') }}" class="btn btn-sm">View Saved Jobs</a>
+  </div>
+
+  <div class="cover-letter" id="cover-text">
+    <pre>{{ cover }}</pre>
+  </div>
+</div>
+
+<script>
+function copyLetter() {
+  const text = document.getElementById('cover-text').querySelector('pre').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = 'Copied!';
+    btn.classList.add('btn-success');
+    setTimeout(() => {
+      btn.textContent = 'Copy to Clipboard';
+      btn.classList.remove('btn-success');
+    }, 2000);
+  });
+}
+</script>
+{% endblock %}
